@@ -2,27 +2,72 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Brand tokens — use as Tailwind utilities, e.g. bg-ink, text-coral, font-display */
-@theme {
-  --color-cream: #f7f2e8;
-  --color-ink: #0e2f2e;
-  --color-ink-800: #164544;
-  --color-teal: #1f5e5a;
-  --color-teal-700: #1f4f4b;
-  --color-coral: #ff8a5b;
-  --color-coral-600: #ff7a45;
-  --color-mint: #dce8e2;
-  --color-peach: #ffd9c7;
-  --color-mist: #b9cfcb;
-  --color-subtle: #4a5d5b;
-  --color-line: #d8d0bf;
-  --color-sand: #efe8d8;
-  --color-edge: #e4ddcb;
-  --color-hair: #eee8da;
-  --color-stone: #cfc6b2;
+/*
+ * Light / dark theme. <html data-theme="light|dark"> is set before first paint (constants/theme.ts).
+ * Every colour below is a token: components use the token (bg-card, text-ink, border-line...) and the
+ * [data-theme="dark"] block further down swaps the values. Use `dark:` only for one-off exceptions.
+ * See docs/theming.md.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-sans);
+/* Socia tokens (light values) — use as Tailwind utilities, e.g. bg-card, text-ink, text-brand-fg, border-line, font-display */
+@theme {
+  /* Text */
+  --color-ink: #0b0c10; /* headings and primary text (inverts in dark mode) */
+  --color-ink-700: #23262f; /* hover on ink buttons */
+  --color-on-ink: #ffffff; /* text on an ink fill (bg-ink text-on-ink) */
+  --color-body: #1d2028; /* long-form text inside cards */
+  --color-subtle: #3d424d; /* secondary text, 10:1 on white */
+  --color-faint: #636877; /* meta text and labels, 5.5:1 on white */
+
+  /* Brand accent (indigo) and its tints */
+  --color-brand: #5048e5; /* fills: buttons, selected states (white text on top) */
+  --color-brand-600: #4038d0; /* hover on brand fills */
+  --color-brand-fg: #4a42dc; /* brand-coloured TEXT and icons (lighter in dark mode) */
+  --color-brand-soft: #efeffd;
+  --color-brand-tint: #e3e2fb;
+  --color-brand-line: #c4c1f6;
+  --color-brand-bar: #736dea;
+
+  /* Surfaces and lines */
+  --color-surface: #f7f8fa; /* alternate section / app background */
+  --color-surface-2: #fafafb; /* sidebars, table heads */
+  --color-chip: #f1f2f5; /* neutral chips and segmented controls */
+  --color-hair: #eef0f3; /* dividers inside cards */
+  --color-edge: #e3e5ea; /* card borders */
+  --color-line: #e6e8ec; /* default borders */
+  --color-line-strong: #d7dae0; /* secondary button borders, hover */
+  --color-dash: #cdd1d8; /* dashed placeholders */
+
+  /* Always-dark surfaces, in both themes (footer, auth panel, overlays) */
+  --color-night: #0b0c10;
+  --color-night-line: #1f2128;
+  --color-night-edge: #2e313a;
+  --color-night-text: #9ea3ae;
+  --color-night-muted: #b4b9c4;
+
+  /* Status */
+  --color-success: #067647;
+  --color-success-soft: #ecfdf3;
+  --color-success-line: #abefc6;
+  --color-success-dot: #12b76a;
+  --color-warning: #b54708;
+  --color-warning-soft: #fffaeb;
+  --color-warning-line: #fedf89;
+  --color-warning-dot: #f79009;
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
+  --color-danger-line: #fecdca;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* Wordmark only (components/Logo). */
+  --font-brand: var(--font-space-grotesk), var(--font-inter-tight), sans-serif;
+
+  --shadow-xs: 0 1px 2px rgba(16, 18, 27, 0.05);
+  --shadow-mock: 0 1px 2px rgba(16, 18, 27, 0.04), 0 32px 64px -32px rgba(16, 18, 27, 0.25);
+  --shadow-pop: 0 12px 32px -12px rgba(16, 18, 27, 0.25);
 }
 
 /* shadcn/ui semantic tokens, mapped to the brand below in :root */
@@ -49,41 +94,144 @@
 
 :root {
   --radius: 0.75rem;
-  --background: #f7f2e8; /* cream */
-  --foreground: #0e2f2e; /* ink */
+  --background: #ffffff;
+  --foreground: #0b0c10; /* ink */
   --card: #ffffff;
-  --card-foreground: #0e2f2e;
+  --card-foreground: #0b0c10;
   --popover: #ffffff;
-  --popover-foreground: #0e2f2e;
-  --primary: #ff8a5b; /* coral: the one main action */
-  --primary-foreground: #0e2f2e;
-  --secondary: #efe8d8; /* sand */
-  --secondary-foreground: #0e2f2e;
-  --muted: #efe8d8;
-  --muted-foreground: #3f5654; /* secondary text, 4.5:1+ on cream and white */
-  --accent: #dce8e2; /* mint */
-  --accent-foreground: #0e2f2e;
-  --destructive: #b3361b;
-  --border: #e4ddcb; /* edge */
-  --input: #e4ddcb;
-  --ring: #1f5e5a; /* teal */
+  --popover-foreground: #0b0c10;
+  --primary: #5048e5; /* brand: the one main action */
+  --primary-foreground: #ffffff;
+  --secondary: #f1f2f5; /* chip */
+  --secondary-foreground: #0b0c10;
+  --muted: #f1f2f5;
+  --muted-foreground: #3d424d; /* subtle */
+  --accent: #efeffd; /* brand-soft */
+  --accent-foreground: #0b0c10;
+  --destructive: #b42318;
+  --border: #e6e8ec; /* line */
+  --input: #e3e5ea; /* edge */
+  --ring: #5048e5;
+}
+
+/* Dark theme: same tokens, dark values. Contrast checked to WCAG AA (see docs/theming.md). */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-ink: #f1f2f5;
+  --color-ink-700: #d9dbe1;
+  --color-on-ink: #0b0c10;
+  --color-body: #e3e5ea;
+  --color-subtle: #b4b9c5;
+  --color-faint: #8d93a3;
+
+  --color-brand: #6159f0;
+  --color-brand-600: #5148e6;
+  --color-brand-fg: #a19bff;
+  --color-brand-soft: #1e1c40;
+  --color-brand-tint: #2a2759;
+  --color-brand-line: #3f3b8a;
+  --color-brand-bar: #7d76ff;
+
+  --color-surface: #0f1117;
+  --color-surface-2: #12141b;
+  --color-chip: #1f222c;
+  --color-hair: #1f222b;
+  --color-edge: #272a35;
+  --color-line: #262934;
+  --color-line-strong: #353947;
+  --color-dash: #414656;
+
+  --color-success: #4ad395;
+  --color-success-soft: #0f2a1f;
+  --color-success-line: #1d5a3e;
+  --color-success-dot: #2fbf7a;
+  --color-warning: #f5b549;
+  --color-warning-soft: #2b2010;
+  --color-warning-line: #6b4b16;
+  --color-warning-dot: #f79009;
+  --color-danger: #ff8a80;
+  --color-danger-soft: #2e1517;
+  --color-danger-line: #6e2a2a;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-mock: 0 1px 2px rgba(0, 0, 0, 0.3), 0 32px 64px -32px rgba(0, 0, 0, 0.75);
+  --shadow-pop: 0 12px 32px -12px rgba(0, 0, 0, 0.75);
+
+  --background: #0b0d12;
+  --foreground: #f1f2f5;
+  --card: #161922;
+  --card-foreground: #f1f2f5;
+  --popover: #161922;
+  --popover-foreground: #f1f2f5;
+  --primary: #6159f0;
+  --primary-foreground: #ffffff;
+  --secondary: #1f222c;
+  --secondary-foreground: #f1f2f5;
+  --muted: #1f222c;
+  --muted-foreground: #b4b9c5;
+  --accent: #1e1c40;
+  --accent-foreground: #f1f2f5;
+  --destructive: #ff8a80;
+  --border: #262934;
+  --input: #2c303c;
+  --ring: #6159f0;
 }
 
 @utility container-page {
   margin-inline: auto;
   width: 100%;
-  max-width: 1240px;
+  max-width: 1248px;
   padding-inline: 1rem;
   @media (width >= 40rem) {
-    padding-inline: 2rem;
+    padding-inline: 1.5rem;
   }
 }
 
-/* App surfaces use their own type pairing (see src/lib/app-fonts.ts). */
-.app-type {
-  --font-sans: var(--font-app-sans), system-ui, sans-serif;
-  --font-display: var(--font-app-display), Georgia, serif;
-  font-family: var(--font-sans);
+/* Landing hero: soft indigo/violet glow fading to white. */
+@utility bg-hero {
+  background:
+    radial-gradient(55% 60% at 88% 0%, rgb(80 72 229 / 0.18), transparent 70%),
+    radial-gradient(45% 50% at 0% 10%, rgb(139 92 246 / 0.12), transparent 70%),
+    linear-gradient(180deg, #f1f0fe 0%, #f8f8ff 45%, #ffffff 85%);
+  [data-theme="dark"] & {
+    background:
+      radial-gradient(55% 60% at 88% 0%, rgb(97 89 240 / 0.3), transparent 70%),
+      radial-gradient(45% 50% at 0% 10%, rgb(139 92 246 / 0.18), transparent 70%),
+      linear-gradient(180deg, #15142c 0%, #0f1019 45%, #0b0d12 85%);
+  }
+}
+
+/* Tinted alternate section background (replaces plain grey on the landing page). */
+@utility bg-wash {
+  background:
+    radial-gradient(60% 50% at 100% 0%, rgb(80 72 229 / 0.13), transparent 70%),
+    radial-gradient(50% 50% at 0% 100%, rgb(139 92 246 / 0.09), transparent 70%),
+    linear-gradient(180deg, #edecfd 0%, #f4f3ff 100%);
+  [data-theme="dark"] & {
+    background:
+      radial-gradient(60% 50% at 100% 0%, rgb(97 89 240 / 0.16), transparent 70%),
+      radial-gradient(50% 50% at 0% 100%, rgb(139 92 246 / 0.1), transparent 70%),
+      linear-gradient(180deg, #13132a 0%, #0f101b 100%);
+  }
+}
+
+/* Deep brand gradient: final CTA, featured pricing plan. */
+@utility bg-brand-gradient {
+  background:
+    radial-gradient(60% 80% at 100% 0%, rgb(167 139 250 / 0.45), transparent 70%),
+    linear-gradient(135deg, #3a32c4 0%, #5048e5 55%, #6d5cf0 100%);
+}
+
+/* Indigo-to-violet text accent. */
+@utility text-gradient-brand {
+  background: linear-gradient(90deg, #5048e5 0%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  [data-theme="dark"] & {
+    background-image: linear-gradient(90deg, #a19bff 0%, #c9a8ff 100%);
+  }
 }
 
 @layer base {
@@ -92,6 +240,8 @@
   }
   html {
     scroll-behavior: smooth;
+    /* The landing header is sticky (72px): keep in-page anchors from hiding under it. */
+    scroll-padding-top: 72px;
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -102,7 +252,7 @@
     @apply bg-background font-sans text-foreground antialiased;
   }
   :focus-visible {
-    @apply rounded-sm outline-2 outline-offset-2 outline-teal;
+    @apply rounded-sm outline-2 outline-offset-2 outline-brand dark:outline-brand-fg;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {

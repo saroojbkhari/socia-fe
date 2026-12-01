@@ -2,20 +2,20 @@
  * localStorage key for the refresh token (shared by every tab). The access token is never stored:
  * it lives in memory only (utils/storage.ts).
  */
-export const REFRESH_TOKEN = "groomexa.refreshToken";
+export const REFRESH_TOKEN = "socia.refreshToken";
 
 /** Web Lock name: only one tab at a time may use the refresh token (utils/fetch.ts). */
-export const REFRESH_LOCK = "groomexa-refresh";
+export const REFRESH_LOCK = "socia-refresh";
 
 /**
  * Cookie that only says "this browser has a session" (value "1", never a token). proxy.ts reads it on the
  * server so signed-out visitors are redirected to /login before any app page renders.
  */
-export const SESSION_COOKIE = "gx_session";
+export const SESSION_COOKIE = "socia_session";
 /** Same lifetime as the refresh token. */
 export const SESSION_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
 
-/** Attribute on <html> while there's a session; the classes below use it to swap "Log in" for "Go to dashboard". */
+/** Attribute on <html> while there's a session; the classes below use it to swap "Log in" for "Open app". */
 export const SESSION_ATTRIBUTE = "data-session";
 
 /**

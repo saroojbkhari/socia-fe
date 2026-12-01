@@ -21,5 +21,15 @@ export function proxy(request: NextRequest) {
 
 /** Every signed-in area. Add new app sections here (and they're guarded client-side by app/(app)/layout too). */
 export const config = {
-  matcher: ["/dashboard/:path*", "/clients/:path*", "/pets/:path*", "/visits/:path*", "/calendar/:path*"],
+  matcher: [
+    "/accounts/:path*",
+    "/publishing/:path*",
+    "/calendar/:path*",
+    "/inbox/:path*",
+    "/comments/:path*",
+    "/analytics/:path*",
+    "/ai/:path*",
+    "/team/:path*",
+    "/settings/:path*",
+  ],
 };

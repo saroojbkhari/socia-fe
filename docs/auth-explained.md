@@ -1,6 +1,6 @@
-# How the frontend talks to the backend: RTK Query, hooks, axios and the dashboard guard
+# How the frontend talks to the backend: RTK Query, hooks, axios and the app guard
 
-This guide explains how sign-up, email verification, login/logout, forgot/reset password and the protected dashboard work, using the same project structure and API pattern as our other React app (the `src copy/` reference, specifically its **Journeys** feature). Read it top to bottom once; after that, use the folder map to jump to a part.
+This guide explains how sign-up, email verification, login/logout, forgot/reset password and the protected app pages work, using the same project structure and API pattern as our other React app (the `src copy/` reference, specifically its **Journeys** feature). Read it top to bottom once; after that, use the folder map to jump to a part.
 
 ---
 
@@ -9,7 +9,7 @@ This guide explains how sign-up, email verification, login/logout, forgot/reset 
 Every API call follows the same path:
 
 ```
-Component (views/Signup)                 "the user clicked Create my salon"
+Component (views/Signup)                 "the user clicked Create my workspace"
    │  const { register } = useRegister()
    ▼
 Feature hook (hooks/auth/useRegister.ts) wraps the generated RTK Query hook, returns { ok } or { ok: false, error }
@@ -24,7 +24,7 @@ Base query (state/baseQuery.ts)          the one createApi; sends every request 
 axios instance (utils/fetch.ts)          interceptors: add token, refresh expired token, normalise errors
    │  POST http://localhost:3000/auth/register   (straight from the browser; CORS allows localhost:3001)
    ▼
-Backend (groomexa-be)
+Backend (API)
 ```
 
 Each layer has one job, so when something breaks you know where to look:
@@ -63,8 +63,8 @@ src/
     StoreProvider.tsx       gives the app the Redux store
     SessionProvider.tsx     startup refresh + keeps Redux in sync with the session + cross-tab logout
     AuthRoute.tsx           guard for app pages (waits for the startup refresh)
-    GuestRoute.tsx          login/signup/forgot: logged in → go to ?next= or the dashboard
-  typings/                  auth.ts, common.ts, dashboard.ts, content.ts (interfaces I…, enums E…)
+    GuestRoute.tsx          login/signup/forgot: logged in → go to ?next= or the app home (/publishing)
+  typings/                  auth.ts, common.ts, social.ts, content.ts (interfaces I…, enums E…)
   constants/                storage.ts (localStorage key, lock name), network.ts (API_URL, timeout), auth.ts (60 s cooldown), home.ts
   utils/
     fetch.ts                axios instance + interceptors
@@ -73,7 +73,6 @@ src/
     validation.ts           Zod schemas for the forms
     formHelper.ts           applyApiError(): show API errors on a form
     common.ts               cn(), safeNext()
-  mock/dashboard.ts         demo dashboard data
   themes/fonts.ts           app fonts
   config/site.ts            site config + routes
   proxy.ts                  server-side guard: no session cookie → /login before any app page renders
@@ -192,7 +191,7 @@ export function refreshSession() {
 }
 
 async function withRefreshLock() {
-  return await navigator.locks.request("groomexa-refresh", doRefresh);      // 2. across tabs
+  return await navigator.locks.request("socia-refresh", doRefresh);      // 2. across tabs
 }
 
 async function doRefresh() {
@@ -205,7 +204,7 @@ async function doRefresh() {
 1. **In this tab (single-flight):** if three requests get a 401 at once, the first starts a refresh and the other two get the same `refreshing` promise. One request to `/auth/refresh`.
 2. **Across tabs (Web Locks API):** all tabs share one refresh token in localStorage. `navigator.locks.request(name, fn)` is a browser-wide mutex: only one tab runs `fn` at a time; the others wait. When tab B gets the lock, it reads the token tab A just saved, so it never sends a used one.
 
-You can see it in the Network tab: open the dashboard in two tabs and reload both. The two `/auth/refresh` calls carry **different** tokens, one after the other.
+You can see it in the Network tab: open the app in two tabs and reload both. The two `/auth/refresh` calls carry **different** tokens, one after the other.
 
 ---
 
@@ -278,7 +277,7 @@ const axiosBaseQuery: BaseQueryFn<string | IRequestArgs, unknown, IApiError> = a
 };
 
 export const baseApi = createApi({
-  reducerPath: "groomexaApi",
+  reducerPath: "sociaApi",
   baseQuery: axiosBaseQuery,
   tagTypes: [],
   endpoints: () => ({}),
@@ -424,9 +423,9 @@ if (response.data) storage.setSession(response.data); // access token → memory
 return toRequestResult(response);
 ```
 
-It doesn't navigate: `GuestRoute` (on the login page) sees the session start and goes to `?next=` or the dashboard. One place decides where logged-in users go.
+It doesn't navigate: `GuestRoute` (on the login page) sees the session start and goes to `?next=` or the app home (`/publishing`). One place decides where logged-in users go.
 
-`useLogout` gives `logout` (this device: `POST /auth/logout` with the refresh token) and `logoutAll` (every device: `POST /auth/logout-all` with the access token). Both always end the local session, even if the request fails, and clear RTK Query's cache. They don't navigate either: `AuthRoute` sees the session end and goes to `/login`.
+`useLogout` gives `logout` (this device: `POST /auth/logout` with the refresh token) and `logoutAll` (every device: `POST /auth/logout-all` with the access token). Both always end the local session, even if the request fails, and clear RTK Query's cache. They don't navigate either: `AuthRoute` sees the session end and goes to `/login`. The account menu only offers `logout`; `logoutAll` isn't shown anywhere yet (a future Settings → Security page is the natural home for it).
 
 `useVerifyEmail` is worth a look:
 
@@ -456,8 +455,7 @@ Components never import RTK Query hooks, `dispatch` or URLs directly. They only 
 const { registeredEmail, register } = useRegister();
 
 const onSubmit = form.handleSubmit(async (values) => {
-  const { salonName, ownerName, email, phone, password } = values; // drop UI-only `terms`
-  const res = await register({ salonName, ownerName, email, phone, password });
+  const res = await register(values); // { email, password, workspaceName }
   if (!res.ok) applyApiError(form, res.error, { EMAIL_TAKEN: "email", PASSWORD_TOO_COMMON: "password" });
 });
 
@@ -470,7 +468,7 @@ if (registeredEmail) return <AuthCard title="Check your email">...</AuthCard>;
 2. maps error **codes** to a field (`EMAIL_TAKEN` → email);
 3. puts anything else in `errors.root`, which renders as a red alert at the top.
 
-Form field names match the API field names (`salonName`, `ownerName`, …), so backend validation messages land on the right input automatically.
+Form field names match the API field names (`email`, `password`, `workspaceName`), so backend validation messages land on the right input automatically.
 
 Login shows a "Resend verification email" button when the code is `EMAIL_NOT_VERIFIED`. The Sidebar's **Log out** is a `<button>` calling `useLogout()`, not a link. Logging out changes state, and links get prefetched.
 
@@ -483,9 +481,9 @@ Login shows a "Resend verification email" button when the code is `EMAIL_NOT_VER
 | What | Where | Why |
 |---|---|---|
 | Access token (JWT, 15 min) | a variable in memory | Never written anywhere. Lost on reload, which is fine: the startup refresh gets a new one. |
-| Refresh token (30 days, single use) | `localStorage["groomexa.refreshToken"]` | Survives reloads and is shared by all tabs. |
+| Refresh token (30 days, single use) | `localStorage["socia.refreshToken"]` | Survives reloads and is shared by all tabs. |
 | User | Redux (`state.auth.user`) | From the login / refresh response. There's no `/me` endpoint. |
-| "Has a session" flag | cookie `gx_session=1` (30 days) | So the **server** knows whether to let you into app pages. Holds no token. |
+| "Has a session" flag | cookie `socia_session=1` (30 days) | So the **server** knows whether to let you into app pages. Holds no token. |
 
 `storage.setSession(tokens)` and `storage.clearSession()` are the only ways to start or end a session. Both tell their subscribers, and `SessionProvider` passes that on to Redux.
 
@@ -501,13 +499,13 @@ Mounted once in `app/layout.tsx`:
 
 ### Guarding app pages: two layers
 
-Typing `/dashboard` while logged out must never show the app, not even for a moment. But the tokens live in the browser, and the server renders the page before any browser code runs. So:
+Typing `/publishing` while logged out must never show the app, not even for a moment. But the tokens live in the browser, and the server renders the page before any browser code runs. So:
 
-**1. `proxy.ts` (server, before rendering).** It runs for `/dashboard`, `/clients`, … and checks the `gx_session` flag cookie. No cookie → a `307` redirect to `/login?next=/dashboard`. The dashboard HTML is never sent.
+**1. `proxy.ts` (server, before rendering).** It runs for `/publishing`, `/inbox`, … and checks the `socia_session` flag cookie. No cookie → a `307` redirect to `/login?next=/dashboard`. The dashboard HTML is never sent.
 
 ```ts
 export function proxy(request: NextRequest) {
-  if (request.cookies.get("gx_session")?.value === "1") return NextResponse.next();
+  if (request.cookies.get("socia_session")?.value === "1") return NextResponse.next();
   return NextResponse.redirect(new URL(`/login?next=${...}`, request.url));
 }
 ```
@@ -532,7 +530,7 @@ Why not put the tokens in the cookie and check them on the server? The backend's
 
 ### `containers/GuestRoute.tsx`: for log in, sign up, forgot password
 
-When there's a session, go to `?next=` (same-site paths only, `safeNext`) or `/dashboard`. Not used on `/verify-email` and `/reset-password`: those must always work from an email link.
+When there's a session, go to `?next=` (same-site paths only, `safeNext`) or `/publishing` (the app home). Not used on `/verify-email` and `/reset-password`: those must always work from an email link.
 
 **The real security is the backend:** it verifies the JWT on every API call. The frontend guards only decide what to *show*.
 
@@ -568,7 +566,7 @@ It wraps everything in `app/layout.tsx`, so any client component can use the hoo
 
 1. `useLogin` calls the `login` mutation, which sends `POST /auth/login`.
 2. `storage.setSession()`: access token in memory, refresh token in localStorage, user in Redux.
-3. `GuestRoute` sees `authenticated` and goes to `?next=` or `/dashboard`.
+3. `GuestRoute` sees `authenticated` and goes to `?next=` or `/publishing` (the app home).
 
 **Reload the page**
 
@@ -597,12 +595,12 @@ It wraps everything in `app/layout.tsx`, so any client component can use the hoo
 
 1. Run the backend on port 3000 and `npm run dev` (port 3001).
 2. Open DevTools → Network → Fetch/XHR, then submit the sign-up form. You'll see `POST http://localhost:3000/auth/register` with a JSON object body.
-3. Install the **Redux DevTools** browser extension. Watch `groomexaApi/executeMutation/pending` → `fulfilled` / `rejected`, and the `groomexaApi.mutations` state.
+3. Install the **Redux DevTools** browser extension. Watch `sociaApi/executeMutation/pending` → `fulfilled` / `rejected`, and the `sociaApi.mutations` state.
 4. Submit with a 5-character password. You get an error under the field and **no** network request (Zod stopped it).
 5. Open `/verify-email?token=wrong`. The address bar loses `?token=…`, exactly one `POST /auth/verify-email` is sent, and the page shows "Link not valid".
-6. Open `/dashboard` in a private window. You're redirected to `/login?next=%2Fdashboard` by `AuthRoute`.
-7. Log in, then DevTools → Application → Local Storage: only `groomexa.refreshToken`. No cookies, and the access token is nowhere in storage.
-8. Open the dashboard in a second tab and log out in the first: the second tab goes to `/login` too.
+6. Open `/publishing` in a private window. You're redirected to `/login?next=%2Fpublishing` by `AuthRoute`.
+7. Log in, then DevTools → Application → Local Storage: only `socia.refreshToken`. No cookies, and the access token is nowhere in storage.
+8. Open the app in a second tab and log out in the first: the second tab goes to `/login` too.
 
 **Exercise:** add a "clients" feature the same way, like Journeys.
 

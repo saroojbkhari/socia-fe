@@ -12,7 +12,7 @@ async function WithToken({ searchParams }: PageProps<"/verify-email">) {
 
 export default function VerifyEmailPage(props: PageProps<"/verify-email">) {
   return (
-    <Suspense fallback={<div aria-busy="true" className="h-72 w-full max-w-[440px] rounded-[28px] bg-white" />}>
+    <Suspense fallback={<div aria-busy="true" className="h-72 w-full max-w-[440px] rounded-[28px] bg-card" />}>
       <WithToken {...props} />
     </Suspense>
   );

@@ -1,6 +1,8 @@
-# Groomexa — frontend
+# Socia — frontend
 
-Booking, client and reminder system for independent US grooming salons (1–5 groomers).
+**All Your Socials. One Workspace.**
+
+Socia is an all-in-one social media management platform that enables businesses and teams to connect their social accounts, create and schedule content, manage customer conversations, and collaborate from one centralized workspace.
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · shadcn/ui (Radix) · Redux Toolkit · axios · react-hook-form + Zod.
 
 ```bash
@@ -18,7 +20,14 @@ Copy `.env.example` to `.env.local`: `NEXT_PUBLIC_SITE_URL` (canonical URLs, sit
 | --- | --- |
 | `/` | Marketing landing page (static, SEO-optimised) |
 | `/login`, `/signup`, `/verify-email?token=…`, `/forgot-password`, `/reset-password?token=…` | Auth, calling the backend's `/auth/*` endpoints (see `docs/auth-explained.md`) |
-| `/dashboard` | Signed-in app (guarded on the server by `src/proxy.ts` and in the browser by `containers/AuthRoute`); dashboard data is still mock data |
+
+| `/publishing` | Signed-in home: Publishing, tab "Create post" (guarded on the server by `src/proxy.ts` and in the browser by `containers/AuthRoute`). Full-page month view; "Create post" or clicking a day opens the composer (platforms, caption with per-platform limits, media, publish now / schedule). No posts API exists yet, so a valid post is **not** saved or sent and the composer says so |
+
+| `/publishing/scheduled`, `/drafts`, `/analytics` | The other Publishing tabs (shared layout `app/(app)/publishing/layout.tsx`). Empty states until the posts API and account connections exist |
+
+The app nav is a slim icon rail (`components/Sidebar`): **Publishing** and **Inbox** (disabled, "Soon"), with the theme toggle and account menu at the bottom; the logo links to the app home. Publishing is the signed-in home (`routes.app`): login lands there, and old `/dashboard` links redirect to it (`next.config.ts`). A section's sub-pages are tabs on its page, not rail items.
+
+Social integrations must use each platform's official API and OAuth. Never show fake connected accounts or pretend a post was published: until a backend endpoint exists, screens show empty states.
 
 ## Structure
 
@@ -40,10 +49,9 @@ src/
   middlewares/         Redux middleware + error classes (errorHandler.ts)
   containers/          StoreProvider (Redux), SessionProvider (startup refresh, cross-tab logout), AuthRoute / GuestRoute (guards)
   typings/             TypeScript interfaces (I-prefix) and enums (E-prefix)
-  constants/           routes-independent constants: storage keys, network, page content
+  constants/           routes-independent constants: storage keys, network, platforms, page content
   utils/               fetch.ts (axios + interceptors), request.ts, storage.ts (session: access token in memory, refresh token in localStorage), validation.ts (Zod), formHelper.ts, common.ts
-  mock/                demo data until the backend has the endpoint
-  themes/              fonts
+  mock/                development placeholders until the backend has the endpoint (never fake connections)
   config/site.ts       site name, URLs, routes
   proxy.ts             server-side guard for app pages (session flag cookie)
 ```
@@ -64,9 +72,15 @@ Full walkthrough: [docs/auth-explained.md](docs/auth-explained.md).
 ### UI: shadcn/ui
 
 - Add a component: `npx shadcn@latest add <name>` (config in `components.json`). Files land in `src/components/ui/`.
-- Theme lives in `src/app/globals.css`: shadcn tokens (`--primary`, `--muted-foreground`, …) are mapped to the Groomexa palette; brand tokens (`ink`, `coral`, `teal`, `cream`…) stay available as utilities.
-- `Button` has extra brand variants: `dark`, `strong` (marketing outline) and size `xl`. For links use `<Button asChild><Link href="…">…</Link></Button>`.
+- Theme lives in `src/app/globals.css`: shadcn tokens (`--primary`, `--muted-foreground`, …) are mapped to the Socia palette; brand tokens are utilities: `ink`, `subtle`, `faint` (text), `brand`, `brand-soft`, `brand-line` (indigo accent), `surface`, `chip`, `line`, `edge`, `hair` (surfaces and borders), `success`/`warning`/`danger` (+ `-soft`).
+- Type: Space Grotesk for the wordmark only (`font-brand`), Inter Tight for headings (`font-display`), Inter for UI (`font-sans`), Geist Mono for platform codes (`font-mono`). Loaded in `app/layout.tsx`.
+- Logo: `components/Logo` (`<Logo tone="light|dark|brand" />`, `<LogoMark />`), the "Converge" mark from the brand design.
+- `Button` has extra brand variants: `dark`, `night` (outline on dark backgrounds) and size `xl`. For links use `<Button asChild><Link href="…">…</Link></Button>`.
 - Use `text-muted-foreground` for secondary text (not `text-muted`, which is a background colour in shadcn).
+
+### Light and dark mode
+
+Every screen supports both (Light / Dark / System, saved per browser; sun/moon toggle in the landing header, auth pages and the app sidebar). Colours are tokens that switch with `<html data-theme>`: use `bg-card`, `text-ink`, `text-brand-fg`, `border-line`… and never `bg-white` or hex colours for surfaces and text. **Read [docs/theming.md](docs/theming.md) before building UI**, and check new screens in both themes.
 
 ### Forms: react-hook-form + Zod
 
@@ -78,4 +92,8 @@ Full walkthrough: [docs/auth-explained.md](docs/auth-explained.md).
 
 1. Create `src/app/(app)/<route>/page.tsx` (server component, export `metadata = { title }`).
 2. Put the page in `src/views/<Page>/<Page>.tsx` (+ `index.ts`, page-only parts in `components/`), API calls as above.
-3. Add it to `NAV` in `src/components/Sidebar/Sidebar.tsx`, and its path to `matcher` in `src/proxy.ts`. (The `app/(app)/` layout's `AuthRoute` guards it in the browser either way.)
+3. Set `ready: true` on its entry in `NAV` in `src/components/Sidebar/Sidebar.tsx` (its route is in `config/site.ts` and its path already in `matcher` in `src/proxy.ts`). (The `app/(app)/` layout's `AuthRoute` guards it in the browser either way.)
+
+### Sign-up and the user object
+
+Sign-up asks for three things only: **Email**, **Password** and **Company** (sent as `workspaceName`, which becomes the workspace's name). The person's name isn't asked at sign-up, so `user.name` is `null` until they set it; the account menu shows their email meanwhile. Roles are `owner`, `admin`, `manager`, `editor` and `support_agent` (see `typings/auth.ts`).

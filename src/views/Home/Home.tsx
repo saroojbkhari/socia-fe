@@ -1,24 +1,24 @@
-import { faqs } from "@/constants/home";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
-import { faqSchema, softwareSchema } from "@/utils/structuredData";
-import { Faq, Features, FinalCta, Hero, Highlights, HowItWorks, Pricing } from "./components";
+import { softwareSchema } from "@/utils/structuredData";
+import { Audiences, Channels, Features, FinalCta, Hero, Inbox, Pricing, Publishing, Security } from "./components";
 
 /** Marketing home page. */
 export default function Home() {
   return (
     <>
       <JsonLd data={softwareSchema} />
-      <JsonLd data={faqSchema(faqs)} />
       <Header />
-      <main>
+      <main id="main">
         <Hero />
-        <Highlights />
+        <Channels />
+        <Publishing />
+        <Inbox />
         <Features />
-        <HowItWorks />
+        <Security />
+        <Audiences />
         <Pricing />
-        <Faq />
         <FinalCta />
       </main>
       <Footer />

@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  /** The Overview page was removed; Publishing is the signed-in home. Keeps old links and bookmarks working. */
+  redirects() {
+    return [{ source: "/dashboard/:path*", destination: "/publishing", permanent: false }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

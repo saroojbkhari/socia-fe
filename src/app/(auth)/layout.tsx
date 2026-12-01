@@ -1,33 +1,41 @@
 import Logo from "@/components/Logo";
 import Icon from "@/components/Icon";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const POINTS = [
-  "Online booking that only offers slots the dog actually fits",
-  "Automatic reminders and deposits that cut no-shows",
-  "Every dog's handling notes in front of every groomer",
+  "Create once, then publish or schedule to every network from one composer",
+  "Answer Facebook and Instagram messages from one shared inbox",
+  "Plan together with roles, approvals and a shared calendar",
 ];
 
 /** Shared shell for log in, sign up and password reset. Brand panel shows on large screens only. */
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <aside className="hidden flex-col justify-between bg-ink p-12 text-cream lg:flex">
-        <Logo inverted className="self-start text-cream" />
+      <aside className="hidden flex-col justify-between bg-night p-12 text-white lg:flex">
+        <Logo tone="dark" className="self-start" />
         <div>
-          <p className="font-display text-[44px] leading-[1.05] font-extrabold tracking-tight text-balance">Fill every slot. Skip the no-shows.</p>
-          <ul className="mt-8 flex flex-col gap-4 text-lg text-mint">
+          <p className="font-display text-[44px] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">
+            All your socials. One workspace<span className="text-[#A9A5F3]">.</span>
+          </p>
+          <ul className="mt-8 flex flex-col gap-4 text-[17px] leading-normal text-night-muted">
             {POINTS.map((p) => (
               <li key={p} className="flex gap-3">
-                <Icon name="check" size={24} strokeWidth={2.2} className="mt-0.5 shrink-0 text-coral" />
+                <span aria-hidden="true" className="mt-0.5 inline-flex size-[22px] shrink-0 items-center justify-center rounded-full bg-brand/20 text-[#A9A5F3]">
+                  <Icon name="check" size={13} strokeWidth={2.6} />
+                </span>
                 {p}
               </li>
             ))}
           </ul>
         </div>
-        <p className="text-sm text-mist">Built for independent salons with one to five groomers.</p>
+        <p className="text-sm text-night-text">Connected through each network&apos;s official API. Built for businesses, teams and agencies.</p>
       </aside>
-      <div className="flex flex-col bg-cream px-4 py-6 sm:px-8">
-        <Logo className="self-start lg:hidden" />
+      <div className="flex flex-col bg-surface px-4 py-6 sm:px-8">
+        <div className="flex items-center justify-between gap-4">
+          <Logo className="lg:invisible" />
+          <ThemeToggle />
+        </div>
         <main id="main" className="flex flex-1 items-center justify-center py-10">
           {children}
         </main>

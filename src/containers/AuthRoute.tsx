@@ -28,7 +28,7 @@ export default function AuthRoute({ children }: { children: ReactNode }) {
 
   if (status !== ESessionStatus.Authenticated)
     return (
-      <div role="status" aria-label="Loading" className="flex min-h-dvh items-center justify-center bg-cream">
+      <div role="status" aria-label="Loading" className="flex min-h-dvh items-center justify-center bg-surface">
         <span className="animate-pulse">
           <LogoMark size={40} />
         </span>

@@ -5,9 +5,9 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 export default function AuthCard({ title, intro, footer, children }: { title: string; intro?: ReactNode; footer?: ReactNode; children: ReactNode }) {
   return (
     <div className="w-full max-w-[440px]">
-      <Card className="gap-7 rounded-[28px] py-6 text-base shadow-[0_10px_30px_rgba(14,47,46,0.08)] ring-0 sm:py-9 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(9)]">
+      <Card className="gap-7 rounded-[20px] py-6 text-base shadow-[0_1px_2px_rgba(16,18,27,0.04),0_24px_48px_-28px_rgba(16,18,27,0.2)] ring-1 ring-edge sm:py-9 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(9)]">
         <CardHeader className="gap-2">
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">{title}</h1>
+          <h1 className="font-display text-[30px] leading-tight font-semibold tracking-[-0.03em]">{title}</h1>
           {intro && <p className="text-muted-foreground">{intro}</p>}
         </CardHeader>
         <CardContent>{children}</CardContent>

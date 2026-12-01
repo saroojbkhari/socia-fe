@@ -1,16 +1,15 @@
-/** Request/response shapes of the backend's /auth endpoints (see groomexa-be/src/modules/auth/auth.schemas.ts). */
+/** Request/response shapes of the backend's /auth endpoints (see the backend repo: src/modules/auth/auth.schemas.ts). */
 
 export interface IMessageResponse {
   message: string;
 }
 
+/** Sign-up: email, password and company. The person's name is asked for later. */
 export interface IRegisterPayload {
-  salonName: string;
-  ownerName: string;
   email: string;
-  /** E.164, e.g. +923001234567 */
-  phone: string;
   password: string;
+  /** Shown as "Company" on the form; becomes the workspace's name. */
+  workspaceName: string;
 }
 
 export interface ILoginPayload {
@@ -23,12 +22,14 @@ export interface IResetPasswordPayload {
   password: string;
 }
 
-export type TRole = "superadmin" | "manager" | "groomer";
+/** A user's role in their workspace. UI labels live in components/AccountMenu. */
+export type TRole = "owner" | "admin" | "manager" | "editor" | "support_agent";
 
 export interface IAuthUser {
   id: string;
-  salonId: string;
-  name: string;
+  workspaceId: string;
+  /** null until the user gives their name (sign-up doesn't ask for it). */
+  name: string | null;
   email: string;
   phone: string | null;
   role: TRole;

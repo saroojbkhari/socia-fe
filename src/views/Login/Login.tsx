@@ -16,7 +16,7 @@ import ResendVerificationForm from "@/components/ResendVerificationForm";
 import { loginSchema, type LoginValues } from "@/utils/validation";
 
 /**
- * After a successful login, containers/GuestRoute (in the page) goes to `?next=` or the dashboard.
+ * After a successful login, containers/GuestRoute (in the page) goes to `?next=` or the app home (Publishing).
  * `passwordReset`: the user just set a new password (/login?reset=success).
  */
 export default function Login({ passwordReset = false }: { passwordReset?: boolean }) {
@@ -39,8 +39,8 @@ export default function Login({ passwordReset = false }: { passwordReset?: boole
   return (
     <AuthCard
       title="Welcome back"
-      intro="Log in to see today's dogs, bookings and payments."
-      footer={<>New to Groomexa? <Link href={routes.signup} className="font-semibold text-ink underline underline-offset-4">Start your free trial</Link></>}
+      intro="Log in to manage your posts, calendar and conversations."
+      footer={<>New to Socia? <Link href={routes.signup} className="font-semibold text-ink underline underline-offset-4">Start free</Link></>}
     >
       {passwordReset && !errors.root && !unverifiedEmail && (
         <Alert variant="success" className="mb-7">
@@ -63,10 +63,10 @@ export default function Login({ passwordReset = false }: { passwordReset?: boole
               <AlertDescription>{errors.root.message}</AlertDescription>
             </Alert>
           )}
-          <TextFormField control={form.control} name="email" label="Email" type="email" autoComplete="email" inputMode="email" />
+          <TextFormField control={form.control} name="email" label="Email" type="email" autoComplete="email" inputMode="email" placeholder="Email address" />
           <div className="flex flex-col gap-2">
-            <TextFormField control={form.control} name="password" label="Password" revealable autoComplete="current-password" />
-            <Link href={routes.forgotPassword} className="w-fit text-sm font-semibold text-teal underline-offset-4 hover:underline">
+            <TextFormField control={form.control} name="password" label="Password" revealable autoComplete="current-password" placeholder="Password" />
+            <Link href={routes.forgotPassword} className="w-fit text-sm font-semibold text-brand-fg underline-offset-4 hover:underline">
               Forgot password?
             </Link>
           </div>

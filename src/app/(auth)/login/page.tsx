@@ -6,7 +6,7 @@ import Login from "@/views/Login";
 
 export const metadata: Metadata = {
   title: "Log in",
-  description: "Log in to Groomexa to manage your grooming salon's bookings, clients and payments.",
+  description: "Log in to Socia to publish, schedule and manage conversations across your social accounts.",
   alternates: { canonical: routes.login },
 };
 
@@ -17,7 +17,7 @@ async function WithNotice({ searchParams }: PageProps<"/login">) {
 
 /**
  * The form is prerendered as the fallback; `?reset=success` (after a password reset) streams in.
- * GuestRoute moves logged-in users on to `?next=` or the dashboard.
+ * GuestRoute moves logged-in users on to `?next=` or the app home (Publishing).
  */
 export default function LoginPage(props: PageProps<"/login">) {
   return (

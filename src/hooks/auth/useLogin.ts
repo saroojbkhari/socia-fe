@@ -6,7 +6,7 @@ import storage from "@/utils/storage";
 
 /**
  * Logs in and starts the session. No navigation here: containers/GuestRoute sees the new session and
- * moves on to `?next=` or the dashboard.
+ * moves on to `?next=` or the app home (Publishing).
  */
 export default function useLogin() {
   const [loginMutation] = useLoginMutation();

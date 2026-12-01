@@ -49,7 +49,7 @@ export default function ForgotPassword() {
     );
 
   return (
-    <AuthCard title="Reset your password" intro="Enter the email you use for Groomexa and we'll send you a reset link." footer={back}>
+    <AuthCard title="Reset your password" intro="Enter the email you use for Socia and we'll send you a reset link." footer={back}>
       <form onSubmit={onSubmit} noValidate>
         <FieldGroup>
           {errors.root && (

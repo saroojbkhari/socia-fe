@@ -37,9 +37,9 @@ const axiosBaseQuery: BaseQueryFn<string | IRequestArgs, unknown, IApiError> = a
  * `baseApi.injectEndpoints(...)` in `state/<feature>/<feature>Query.ts` (see state/auth/authQuery.ts).
  */
 export const baseApi = createApi({
-  reducerPath: "groomexaApi",
+  reducerPath: "sociaApi",
   baseQuery: axiosBaseQuery,
-  // Cache tags for GET queries go here as features need them, e.g. "Clients", "Appointments".
+  // Cache tags for GET queries go here as features need them, e.g. "SocialAccounts", "Posts".
   tagTypes: [],
   endpoints: () => ({}),
 });

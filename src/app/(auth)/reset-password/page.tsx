@@ -12,7 +12,7 @@ async function WithToken({ searchParams }: PageProps<"/reset-password">) {
 
 export default function ResetPasswordPage(props: PageProps<"/reset-password">) {
   return (
-    <Suspense fallback={<div aria-busy="true" className="h-96 w-full max-w-[440px] rounded-[28px] bg-white" />}>
+    <Suspense fallback={<div aria-busy="true" className="h-96 w-full max-w-[440px] rounded-[28px] bg-card" />}>
       <WithToken {...props} />
     </Suspense>
   );

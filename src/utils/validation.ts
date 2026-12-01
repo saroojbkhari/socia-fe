@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * zod validation for the forms (fast feedback before calling the API).
- * Mirrors the backend's rules in groomexa-be/src/modules/auth/auth.schemas.ts; the API validates everything again.
+ * Mirrors the backend's rules in the backend repo (src/modules/auth/auth.schemas.ts); the API validates everything again.
  */
 
 export const PASSWORD_MIN = 10;
@@ -13,7 +13,7 @@ const email = z
   .string()
   .trim()
   .min(1, "Enter your email address.")
-  .pipe(z.email("Enter a valid email, like name@salon.com."));
+  .pipe(z.email("Enter a valid email, like name@company.com."));
 
 const newPassword = z
   .string()
@@ -24,13 +24,6 @@ const newPassword = z
 const required = (what: string, max: number) =>
   z.string().trim().min(1, `Enter ${what}.`).max(max, `Use ${max} characters or fewer.`);
 
-/** Required on sign-up (the API accepts it as optional). International (E.164) format, like the backend expects. */
-const phone = z
-  .string()
-  .trim()
-  .min(1, "Enter your phone number.")
-  .regex(/^\+[1-9]\d{7,14}$/, "Use international format, e.g. +923001234567.");
-
 export const loginSchema = z.object({
   email,
   password: z.string().min(1, "Enter your password."),
@@ -38,12 +31,10 @@ export const loginSchema = z.object({
 
 /** Field names match the API's RegisterRequest so server-side field errors map straight onto the form. */
 export const signupSchema = z.object({
-  salonName: required("your salon's name", 120),
-  ownerName: required("your name", 100),
   email,
-  phone,
   password: newPassword,
-  terms: z.boolean().refine((v) => v, "Please accept the terms to continue."),
+  /** Shown as "Company"; becomes the workspace's name. */
+  workspaceName: required("your company name", 120),
 });
 
 export const forgotSchema = z.object({ email });

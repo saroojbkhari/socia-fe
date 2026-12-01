@@ -8,7 +8,7 @@ import { safeNext } from "@/utils/common";
 
 /**
  * For log in, sign up and forgot password: once there's a session (already logged in, or just logged in
- * on this page), go to `?next=` (same-site paths only) or the dashboard.
+ * on this page), go to `?next=` (same-site paths only) or the app home (Publishing).
  * Not used on /verify-email and /reset-password: those must always work from an email link.
  */
 export default function GuestRoute({ children }: { children: ReactNode }) {

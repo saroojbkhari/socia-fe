@@ -26,7 +26,7 @@ export default function VerifyEmail({ token }: { token?: string }) {
     return (
       <AuthCard title="Email verified">
         <Alert variant="success">
-          <AlertDescription>Your salon is ready. Log in to get started.</AlertDescription>
+          <AlertDescription>Your workspace is ready. Log in to connect your first social account.</AlertDescription>
         </Alert>
         <Button asChild size="lg" className="mt-6 w-full">
           <Link href={routes.login}>Log in</Link>
