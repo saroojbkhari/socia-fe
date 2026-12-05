@@ -10,7 +10,8 @@ import { ESessionStatus } from "@/typings/auth";
 /**
  * Second guard for signed-in pages (proxy.ts is the first, on the server). The tokens live in the browser,
  * so only here can we confirm the session is still valid: after the startup refresh.
- * - unknown → a neutral full-page loader, no app UI (the startup refresh is still running)
+ * - unknown → a neutral full-page loader (the startup refresh is still running). The app is rendered but
+ *   `hidden` behind it rather than left out, so the prerender includes every segment (Next's instant-nav check).
  * - anonymous → /login (with ?next= on a first visit; plain /login after logging out)
  * The backend still verifies the token on every API call; this only decides what to render.
  */
@@ -26,14 +27,18 @@ export default function AuthRoute({ children }: { children: ReactNode }) {
     router.replace(wasAuthenticated.current ? routes.login : `${routes.login}?next=${encodeURIComponent(next)}`);
   }, [status, router]);
 
-  if (status !== ESessionStatus.Authenticated)
-    return (
-      <div role="status" aria-label="Loading" className="flex min-h-dvh items-center justify-center bg-surface">
-        <span className="animate-pulse">
-          <LogoMark size={40} />
-        </span>
-      </div>
-    );
+  const authenticated = status === ESessionStatus.Authenticated;
 
-  return children;
+  return (
+    <>
+      {!authenticated && (
+        <div role="status" aria-label="Loading" className="flex min-h-dvh items-center justify-center bg-surface">
+          <span className="animate-pulse">
+            <LogoMark size={40} />
+          </span>
+        </div>
+      )}
+      <div hidden={!authenticated}>{children}</div>
+    </>
+  );
 }

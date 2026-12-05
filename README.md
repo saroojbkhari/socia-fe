@@ -21,11 +21,11 @@ Copy `.env.example` to `.env.local`: `NEXT_PUBLIC_SITE_URL` (canonical URLs, sit
 | `/` | Marketing landing page (static, SEO-optimised) |
 | `/login`, `/signup`, `/verify-email?token=…`, `/forgot-password`, `/reset-password?token=…` | Auth, calling the backend's `/auth/*` endpoints (see `docs/auth-explained.md`) |
 
-| `/publishing` | Signed-in home: Publishing, tab "Create post" (guarded on the server by `src/proxy.ts` and in the browser by `containers/AuthRoute`). Full-page month view; "Create post" or clicking a day opens the composer (platforms, caption with per-platform limits, media, publish now / schedule). No posts API exists yet, so a valid post is **not** saved or sent and the composer says so |
+| `/publishing` | Signed-in home: "Create post" (guarded on the server by `src/proxy.ts` and in the browser by `containers/AuthRoute`). Full-page month view; "Create post" or clicking a day opens the composer (platforms, caption with per-platform limits, media, publish now / schedule). No posts API exists yet, so a valid post is **not** saved or sent and the composer says so |
 
-| `/publishing/scheduled`, `/drafts`, `/analytics` | The other Publishing tabs (shared layout `app/(app)/publishing/layout.tsx`). Empty states until the posts API and account connections exist |
+| `/publishing/scheduled`, `/drafts`, `/analytics` | Scheduled posts, Drafts and Analytics pages (shared layout `app/(app)/publishing/layout.tsx`, which holds the one composer). Empty states until the posts API and account connections exist |
 
-The app nav is a slim icon rail (`components/Sidebar`): **Publishing** and **Inbox** (disabled, "Soon"), with the theme toggle and account menu at the bottom; the logo links to the app home. Publishing is the signed-in home (`routes.app`): login lands there, and old `/dashboard` links redirect to it (`next.config.ts`). A section's sub-pages are tabs on its page, not rail items.
+The app nav is a slim icon rail (`components/Sidebar`): **Create post**, **Scheduled**, **Drafts**, **Analytics**, then **Inbox** (disabled, "Soon"), with the theme toggle and account menu at the bottom; the logo links to the app home. Create post is the signed-in home (`routes.app`): login lands there, and old `/dashboard` links redirect to it (`next.config.ts`).
 
 Social integrations must use each platform's official API and OAuth. Never show fake connected accounts or pretend a post was published: until a backend endpoint exists, screens show empty states.
 

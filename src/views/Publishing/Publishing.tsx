@@ -7,7 +7,7 @@ import { useComposer } from "./ComposerContext";
 import { CreatePostButton, MonthCalendar } from "./components";
 
 /**
- * "Create post" tab of Publishing: a full-page month calendar. The toolbar button or a click on a day opens the
+ * "Create post" page: a full-page month calendar. The toolbar button or a click on a day opens the
  * shared composer (ComposerContext). The calendar is empty until the posts API exists: nothing here pretends a
  * post was scheduled or published.
  */

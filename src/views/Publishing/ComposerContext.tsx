@@ -15,7 +15,7 @@ interface IComposer {
 const ComposerContext = createContext<IComposer | null>(null);
 
 /**
- * One composer for every Publishing tab (rendered by the Publishing layout), so "Create post" works the same
+ * One composer for every publishing page (rendered by the /publishing layout), so "Create post" works the same
  * from the calendar, Scheduled posts, Drafts or Analytics.
  */
 export function ComposerProvider({ children }: { children: ReactNode }) {

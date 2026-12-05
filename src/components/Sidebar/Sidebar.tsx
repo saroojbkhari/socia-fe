@@ -18,22 +18,27 @@ type NavItem = {
 };
 
 /**
- * Product sections. A section's sub-pages are tabs on the section's own page (Publishing → Create post /
- * Scheduled posts / Drafts / Analytics), so the rail stays short.
- * Flip `ready` (and add the route to proxy.ts) as each section ships. The logo links to the app home (Publishing).
+ * Rail links, in groups (a thin divider between groups). Labels stay one or two short words: the rail is 88px wide.
+ * Flip `ready` (and add the route to proxy.ts) as each screen ships. The logo links to the app home (Create post).
  */
-const NAV: NavItem[] = [
-  { href: routes.createPost, label: "Publishing", icon: "calendar", ready: true },
-  { href: routes.inbox, label: "Inbox", icon: "inbox", ready: false },
+const NAV: NavItem[][] = [
+  [
+    { href: routes.createPost, label: "Create post", icon: "pen", ready: true },
+    { href: routes.scheduledPosts, label: "Scheduled", icon: "clock", ready: true },
+    { href: routes.drafts, label: "Drafts", icon: "note", ready: true },
+    { href: routes.analytics, label: "Analytics", icon: "chart", ready: true },
+  ],
+  [{ href: routes.inbox, label: "Inbox", icon: "inbox", ready: false }],
 ];
 
-/** A section is active on its own page and on every page under it (its tabs). */
-const isActive = (href: string, pathname: string) => pathname === href || pathname.startsWith(`${href}/`);
+/** Exact match: Create post is /publishing and the other publishing pages live under it. */
+const isActive = (href: string, pathname: string) => pathname === href;
 
-/** Rail item: icon with a small label underneath. The active section is a brand-coloured pill. */
+/** Rail item: icon with a small label underneath. The active page is a brand-coloured pill. */
 function RailItem({ item, pathname }: { item: NavItem; pathname: string }) {
   const active = item.ready && isActive(item.href, pathname);
-  const base = "relative flex w-[68px] flex-col items-center gap-1.5 rounded-xl px-1 py-2.5 text-[11px] leading-none font-medium";
+  const base =
+    "relative flex w-[68px] flex-col items-center gap-1.5 rounded-xl px-0.5 py-2.5 text-center text-[11px] leading-none font-medium whitespace-nowrap";
   const content = (
     <>
       <Icon name={item.icon} size={20} />
@@ -77,14 +82,16 @@ export default function Sidebar() {
         <Link href={routes.app} aria-label="Socia home" className="mb-6 rounded-xl p-1 text-ink">
           <LogoMark size={36} />
         </Link>
-        <nav aria-label="App" className="flex-1">
-          <ul className="flex flex-col items-center gap-1.5">
-            {NAV.map((item) => (
-              <li key={item.label}>
-                <RailItem item={item} pathname={pathname} />
-              </li>
-            ))}
-          </ul>
+        <nav aria-label="App" className="flex flex-1 flex-col items-center gap-3 overflow-y-auto">
+          {NAV.map((group, i) => (
+            <ul key={i} className={cn("flex flex-col items-center gap-1.5", i > 0 && "border-t border-hair pt-3")}>
+              {group.map((item) => (
+                <li key={item.label}>
+                  <RailItem item={item} pathname={pathname} />
+                </li>
+              ))}
+            </ul>
+          ))}
         </nav>
         <div className="flex flex-col items-center gap-2 border-t border-hair pt-3">
           <ThemeToggle className="size-10 border-0 bg-transparent" />
@@ -109,9 +116,9 @@ export default function Sidebar() {
             <nav
               aria-label="App"
               onClick={(e) => (e.currentTarget.parentElement as HTMLDetailsElement).removeAttribute("open")}
-              className="absolute inset-x-3 top-full z-30 mt-2 flex gap-2 rounded-2xl border border-edge bg-card p-2 shadow-pop"
+              className="absolute inset-x-3 top-full z-30 mt-2 flex flex-wrap gap-2 rounded-2xl border border-edge bg-card p-2 shadow-pop"
             >
-              {NAV.map((item) => (
+              {NAV.flat().map((item) => (
                 <RailItem key={item.label} item={item} pathname={pathname} />
               ))}
             </nav>

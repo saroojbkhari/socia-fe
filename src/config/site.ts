@@ -29,7 +29,7 @@ export const routes = {
   resetPassword: "/reset-password",
   /** Target of the link in the verification email (the backend's APP_URL + this path). */
   verifyEmail: "/verify-email",
-  /** Signed-in home: where login lands and the app logo links (the Publishing page). */
+  /** Signed-in home: where login lands and the app logo links (the Create post calendar). */
   app: "/publishing",
   /** App sections from the product navigation; screens not built yet (see `ready` in components/Sidebar). */
   accounts: "/accounts",
